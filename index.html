@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lejz Beauty Clinic — Clinic Management Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --pink:#D91E8C;--pink2:#F04BAD;--pink-light:#FF80C4;--pink-pale:#FFF0F7;--pink-border:#FFCCE8;
+  --rose:#FF3D7F;--magenta:#C2185B;
+  --white:#FFFFFF;--off:#FAFBFF;
+  --g50:#F8F9FA;--g100:#F1F3F4;--g200:#E8EAED;--g400:#BDC1C6;--g600:#80868B;--g800:#3C4043;--dark:#1A1A2E;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.06);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+  --shadow:0 4px 20px rgba(217,30,140,.12);
+  --shadow-lg:0 12px 40px rgba(217,30,140,.18);
+  --shadow-xl:0 24px 64px rgba(217,30,140,.22);
+  --r:14px;--r-lg:22px;--r-xl:28px;
+  --sidebar:256px;
+  --transition:.25s cubic-bezier(.4,0,.2,1)
+}
+body{font-family:'Poppins',sans-serif;background:var(--off);color:var(--dark);display:flex;min-height:100vh;overflow-x:hidden}
+
+/* ───── SCROLLBAR ───── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--pink-border);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--pink-light)}
+
+/* ───── SIDEBAR ───── */
+.sidebar{
+  width:var(--sidebar);background:linear-gradient(160deg,#0D0221 0%,#3B0764 18%,#6B21A8 36%,#9D174D 54%,#BE185D 68%,#7C3AED 82%,#1E1B4B 100%);
+  height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:200;
+  overflow:hidden;transition:all var(--transition)
+}
+.sidebar::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");opacity:.5}
+.sb-logo{padding:24px 20px 20px;position:relative;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo-row{display:flex;align-items:center;gap:12px}
+.sb-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--pink),var(--pink-light));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 16px rgba(217,30,140,.4);flex-shrink:0}
+.sb-name{font-size:14px;font-weight:800;color:#fff;line-height:1.2;letter-spacing:-.2px}
+.sb-tag{font-size:9.5px;color:rgba(255,255,255,.45);letter-spacing:.5px;margin-top:2px}
+.sb-nav{padding:16px 0;flex:1;overflow-y:auto}
+.nav-label{font-size:8.5px;font-weight:800;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:1.5px;padding:12px 20px 5px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:11px 20px;cursor:pointer;
+  transition:all var(--transition);font-size:13px;font-weight:500;color:rgba(255,255,255,.55);
+  position:relative;margin:1px 10px;border-radius:10px
+}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.nav-item.active{background:linear-gradient(135deg,rgba(217,30,140,.3),rgba(240,75,173,.2));color:#fff;font-weight:700;box-shadow:inset 0 0 0 1px rgba(217,30,140,.3)}
+.nav-item.active .nav-icon-wrap{background:linear-gradient(135deg,var(--pink),var(--pink-light));box-shadow:0 4px 12px rgba(217,30,140,.4)}
+.nav-icon-wrap{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all var(--transition);flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--pink);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:800;min-width:22px;text-align:center}
+.sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);position:relative}
+.sb-user{display:flex;align-items:center;gap:10px}
+.sb-user-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--pink),var(--pink-light));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff}
+.sb-user-name{font-size:12px;font-weight:700;color:#fff}
+.sb-user-role{font-size:10px;color:rgba(255,255,255,.4)}
+
+/* ───── MAIN ───── */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ───── TOPBAR ───── */
+.topbar{
+  background:rgba(255,255,255,.92);backdrop-filter:blur(20px);
+  padding:14px 28px;display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--pink-border);position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(217,30,140,.06)
+}
+.topbar-left{flex:1}
+.topbar-title{font-size:18px;font-weight:800;color:var(--dark);letter-spacing:-.3px}
+.topbar-sub{font-size:11px;color:var(--g600);margin-top:1px}
+.search-wrap{position:relative}
+.search-box{
+  display:flex;align-items:center;gap:9px;background:var(--g100);
+  border:1.5px solid var(--g200);border-radius:12px;padding:9px 14px;
+  width:250px;transition:all var(--transition)
+}
+.search-box:focus-within{border-color:var(--pink-light);background:#fff;box-shadow:0 0 0 4px rgba(217,30,140,.08);width:280px}
+.search-box input{border:none;background:transparent;outline:none;font-family:'Poppins',sans-serif;font-size:13px;color:var(--dark);width:100%}
+.search-box input::placeholder{color:var(--g400)}
+.search-icon{color:var(--g400);font-size:14px;flex-shrink:0}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:10px 16px;font-family:'Poppins',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;transition:all var(--transition);white-space:nowrap;border:none;outline:none}
+.btn-primary{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;box-shadow:0 4px 16px rgba(217,30,140,.32)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(217,30,140,.45)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{background:transparent;color:var(--g600);border:1.5px solid var(--g200)}
+.btn-ghost:hover{background:var(--pink-pale);border-color:var(--pink-border);color:var(--pink)}
+.btn-outline{background:#fff;color:var(--pink);border:1.5px solid var(--pink-border)}
+.btn-outline:hover{background:var(--pink-pale);border-color:var(--pink-light)}
+.btn-sm{padding:7px 12px;font-size:11.5px;border-radius:9px}
+.btn-danger{background:linear-gradient(135deg,#EF4444,#F87171);color:#fff;box-shadow:0 4px 12px rgba(239,68,68,.3)}
+.btn-danger:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(239,68,68,.4)}
+
+/* ───── PAGE ───── */
+.page{padding:24px 28px;flex:1}
+.view{display:none;animation:fadeUp .3s ease}.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ───── STAT CARDS ───── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat-card{
+  background:#fff;border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow-sm);
+  border:1px solid var(--pink-border);position:relative;overflow:hidden;cursor:default;
+  transition:all var(--transition)
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.stat-card-glow{position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:.08}
+.stat-label{font-size:10.5px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.stat-value{font-size:28px;font-weight:900;color:var(--dark);line-height:1;margin-bottom:6px;letter-spacing:-1px}
+.stat-sub{font-size:11px;color:var(--g600)}
+.stat-sub.pos{color:#16A34A}.stat-sub.warn{color:#D97706}
+.stat-icon-wrap{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+/* ───── CARD ───── */
+.card{background:#fff;border-radius:var(--r-lg);border:1px solid var(--pink-border);overflow:hidden;box-shadow:var(--shadow-sm)}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13.5px;font-weight:800;color:var(--dark);letter-spacing:-.2px}
+.card-sub{font-size:11px;color:var(--g600);margin-top:1px}
+
+/* ───── TABLE ───── */
+table{width:100%;border-collapse:collapse}
+thead th{
+  padding:11px 16px;text-align:left;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.6px;color:var(--g600);
+  background:var(--g50);border-bottom:1px solid var(--g200)
+}
+tbody tr{border-bottom:1px solid var(--g100);transition:all .15s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--pink-pale)}
+td{padding:12px 16px;font-size:12.5px;color:var(--dark)}
+
+/* ───── AVATAR / PHOTO ───── */
+.c-photo{
+  width:40px;height:40px;border-radius:12px;object-fit:cover;
+  border:2px solid var(--pink-border);box-shadow:0 2px 8px rgba(217,30,140,.15);flex-shrink:0
+}
+.c-initial{
+  width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--pink-light));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;
+  border:2px solid var(--pink-border);box-shadow:0 2px 8px rgba(217,30,140,.15);flex-shrink:0
+}
+.c-name-cell{display:flex;align-items:center;gap:10px}
+.c-name{font-weight:700;font-size:13px;color:var(--dark)}
+.c-meta{font-size:10.5px;color:var(--g600);margin-top:1px}
+
+/* ───── BADGES ───── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:10.5px;font-weight:700}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%}
+.badge-completed{background:#DCFCE7;color:#15803D}.badge-completed::before{background:#16A34A}
+.badge-booked{background:#FEF3C7;color:#B45309}.badge-booked::before{background:#D97706}
+.badge-ongoing{background:#DBEAFE;color:#1D4ED8}.badge-ongoing::before{background:#2563EB}
+.badge-cancelled{background:#FEE2E2;color:#DC2626}.badge-cancelled::before{background:#EF4444}
+.tag{display:inline-block;background:var(--pink-pale);color:var(--pink);font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px}
+
+/* ───── ACTION BTNS ───── */
+.act-btns{display:flex;gap:5px}
+.act-btn{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--g200);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s}
+.act-btn:hover{border-color:var(--pink);color:var(--pink);background:var(--pink-pale)}
+.act-btn.del:hover{border-color:#EF4444;color:#EF4444;background:#FEF2F2}
+
+/* ───── DASH GRID ───── */
+.dash-grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+
+/* ───── UPCOMING ───── */
+.up-list{display:flex;flex-direction:column}
+.up-item{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  border-bottom:1px solid var(--g100);cursor:pointer;transition:background .15s
+}
+.up-item:last-child{border-bottom:none}
+.up-item:hover{background:var(--pink-pale)}
+.up-date{text-align:center;background:linear-gradient(135deg,var(--pink-pale),#fff);border:1px solid var(--pink-border);border-radius:10px;padding:6px 10px;min-width:46px}
+.up-day{font-size:18px;font-weight:900;color:var(--pink);line-height:1}
+.up-mon{font-size:8.5px;font-weight:800;color:var(--pink);text-transform:uppercase}
+.up-info{flex:1}
+.up-name{font-size:12.5px;font-weight:700;color:var(--dark)}
+.up-svc{font-size:11px;color:var(--g600)}
+.up-time{font-size:10.5px;color:var(--g400);font-weight:600}
+
+/* ───── CALENDAR ───── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav-btn{width:36px;height:36px;border:1.5px solid var(--pink-border);border-radius:10px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--pink);transition:all .2s}
+.cal-nav-btn:hover{background:var(--pink-pale);border-color:var(--pink-light)}
+.cal-month{font-size:16px;font-weight:800;color:var(--dark);min-width:200px;text-align:center;letter-spacing:-.3px}
+.cal-grid{background:#fff;border-radius:var(--r-lg);border:1px solid var(--pink-border);overflow:hidden}
+.cal-days-row{display:grid;grid-template-columns:repeat(7,1fr);background:linear-gradient(135deg,var(--pink-pale),#fff);border-bottom:1px solid var(--pink-border)}
+.cal-day-name{padding:10px 6px;text-align:center;font-size:10px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.5px}
+.cal-cells{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-cell{min-height:88px;padding:8px;border-right:1px solid var(--g100);border-bottom:1px solid var(--g100);cursor:pointer;transition:background .15s;position:relative}
+.cal-cell:hover{background:var(--pink-pale)}
+.cal-cell.other{background:var(--g50)}
+.cal-cell.today{background:linear-gradient(135deg,rgba(217,30,140,.06),rgba(240,75,173,.04))}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-num{font-size:12px;font-weight:700;color:var(--g800);margin-bottom:4px;display:inline-block}
+.cal-cell.today .cal-num{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px}
+.cal-cell.other .cal-num{color:var(--g400)}
+.cal-pip{background:linear-gradient(135deg,var(--pink),var(--pink-light));color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ───── CHARTS ───── */
+.chart-wrap{padding:16px;height:216px}
+
+/* ───── REVENUE ───── */
+.rev-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.rev-card{
+  background:#fff;border-radius:var(--r-lg);padding:18px 20px;border:1px solid var(--pink-border);
+  text-align:center;box-shadow:var(--shadow-sm);position:relative;overflow:hidden
+}
+.rev-card::before{content:'';position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:var(--pink-pale)}
+.rev-amount{font-size:26px;font-weight:900;color:var(--pink);letter-spacing:-1px;position:relative}
+.rev-label{font-size:11px;color:var(--g600);font-weight:600;margin-top:3px;position:relative}
+
+/* ───── MODALS ───── */
+.overlay{position:fixed;inset:0;background:rgba(10,5,20,.6);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex;animation:overlayIn .2s ease}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:var(--r-xl);width:100%;max-width:580px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-xl);animation:modalIn .28s cubic-bezier(.34,1.56,.64,1)}
+.modal-lg{max-width:720px}
+.modal-sm{max-width:400px}
+@keyframes modalIn{from{opacity:0;transform:scale(.93) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-hdr{padding:20px 24px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--pink-pale),#fff)}
+.modal-title{font-size:16px;font-weight:800;color:var(--dark);letter-spacing:-.3px}
+.modal-close{width:32px;height:32px;border-radius:9px;border:none;background:var(--g100);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--g600);transition:all .2s}
+.modal-close:hover{background:var(--pink-pale);color:var(--pink)}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--g100);display:flex;gap:10px;justify-content:flex-end}
+
+/* ───── FORMS ───── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+label{font-size:11.5px;font-weight:700;color:var(--g800)}
+.inp{padding:10px 13px;border:1.5px solid var(--g200);border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;color:var(--dark);outline:none;transition:all var(--transition);background:#fff;width:100%}
+.inp:focus{border-color:var(--pink-light);box-shadow:0 0 0 4px rgba(217,30,140,.08)}
+textarea.inp{resize:vertical;min-height:78px}
+
+/* ───── PHOTO UPLOAD ───── */
+.photo-upload-area{
+  border:2px dashed var(--pink-border);border-radius:14px;padding:20px;text-align:center;
+  cursor:pointer;transition:all var(--transition);background:var(--pink-pale);position:relative;overflow:hidden
+}
+.photo-upload-area:hover{border-color:var(--pink);background:#FFF5FA}
+.photo-upload-area.has-photo{padding:0;border:2px solid var(--pink-border)}
+.photo-preview{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:none}
+.photo-upload-area.has-photo .photo-preview{display:block}
+.photo-upload-area.has-photo .photo-placeholder{display:none}
+.photo-placeholder{pointer-events:none}
+.photo-icon{font-size:32px;margin-bottom:8px;display:block}
+.photo-text{font-size:12px;font-weight:600;color:var(--pink);margin-bottom:2px}
+.photo-sub{font-size:10.5px;color:var(--g600)}
+.photo-upload-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-remove{position:absolute;top:8px;right:8px;width:28px;height:28px;background:rgba(0,0,0,.6);border:none;border-radius:8px;color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:12px;transition:all .2s}
+.photo-upload-area.has-photo .photo-remove{display:flex}
+.photo-remove:hover{background:rgba(239,68,68,.8)}
+
+/* ───── CLIENT PROFILE MODAL ───── */
+.profile-hero{
+  background:linear-gradient(135deg,#1A0A2E,#3D0F5E);
+  padding:28px 24px 24px;position:relative;overflow:hidden
+}
+.profile-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(217,30,140,.3),transparent 70%);border-radius:50%}
+.profile-hero::after{content:'';position:absolute;bottom:-30px;left:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(240,75,173,.2),transparent 70%);border-radius:50%}
+.profile-hero-inner{position:relative;display:flex;align-items:center;gap:18px}
+.profile-big-photo{width:80px;height:80px;border-radius:20px;object-fit:cover;border:3px solid rgba(255,255,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.profile-big-initial{width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--pink),var(--pink-light));display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.profile-hero-name{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.4px;margin-bottom:3px}
+.profile-hero-svc{font-size:12.5px;color:rgba(255,255,255,.65);margin-bottom:8px}
+.profile-fields{padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pf-item{display:flex;flex-direction:column;gap:3px;padding:12px;background:var(--g50);border-radius:12px;border:1px solid var(--g100)}
+.pf-lbl{font-size:9.5px;font-weight:800;color:var(--g400);text-transform:uppercase;letter-spacing:.6px}
+.pf-val{font-size:13px;font-weight:700;color:var(--dark)}
+.notes-section{margin:0 24px 20px;padding:14px 16px;background:linear-gradient(135deg,var(--pink-pale),#fff);border-radius:12px;border:1px solid var(--pink-border)}
+.notes-lbl{font-size:9.5px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.notes-txt{font-size:12.5px;color:var(--g800);line-height:1.6}
+
+/* ───── SETTINGS ───── */
+.set-section{background:#fff;border-radius:var(--r-lg);border:1px solid var(--pink-border);margin-bottom:16px;overflow:hidden}
+.set-hdr{padding:14px 20px;border-bottom:1px solid var(--g100);font-size:13.5px;font-weight:800;color:var(--dark);background:linear-gradient(135deg,var(--pink-pale),#fff);display:flex;align-items:center;gap:8px}
+.set-body{padding:20px}
+
+/* ───── REPORT ───── */
+.rpt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.rpt-stat-row{display:flex;flex-direction:column;gap:7px}
+.rpt-stat{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--g50);border-radius:10px;border:1px solid var(--g100)}
+.rpt-stat-label{font-size:12.5px;color:var(--g800)}
+.rpt-stat-value{font-size:14px;font-weight:900}
+
+/* ───── EMPTY STATE ───── */
+.empty{text-align:center;padding:48px 20px;color:var(--g600)}
+.empty-ico{font-size:42px;margin-bottom:12px;display:block}
+.empty-title{font-size:15px;font-weight:800;color:var(--dark);margin-bottom:5px}
+.empty-sub{font-size:12.5px;line-height:1.5}
+
+/* ───── TOAST ───── */
+.toast{
+  position:fixed;bottom:24px;right:24px;min-width:240px;max-width:320px;
+  background:var(--dark);color:#fff;padding:13px 18px;border-radius:13px;
+  font-size:13px;font-weight:600;z-index:9999;
+  transform:translateY(90px) scale(.95);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 8px 32px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px
+}
+.toast.show{transform:translateY(0) scale(1);opacity:1}
+.toast.success{border-left:4px solid #16A34A}
+.toast.error{border-left:4px solid #DC2626}
+.toast.info{border-left:4px solid #2563EB}
+.toast-icon{font-size:16px}
+
+/* ───── LOADING ───── */
+.page-loader{position:fixed;inset:0;background:linear-gradient(135deg,#1A0A2E,#2D0F50);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:9999;transition:opacity .5s}
+.page-loader.hide{opacity:0;pointer-events:none}
+.loader-logo{font-size:48px;animation:pulse 1.5s ease-in-out infinite}
+.loader-text{font-size:16px;font-weight:700;color:#fff;letter-spacing:-.2px}
+.loader-sub{font-size:12px;color:rgba(255,255,255,.5)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.loader-bar{width:200px;height:3px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-top:8px}
+.loader-prog{height:100%;background:linear-gradient(90deg,var(--pink),var(--pink-light));border-radius:99px;animation:prog 1.5s ease-in-out forwards}
+@keyframes prog{from{width:0}to{width:100%}}
+
+/* ───── FILTER ROW ───── */
+.filter-row{display:flex;gap:8px;align-items:center}
+.filter-sel{font-size:11.5px;padding:7px 11px;border-radius:9px;border:1.5px solid var(--g200);font-family:'Poppins',sans-serif;color:var(--dark);outline:none;cursor:pointer;background:#fff;transition:all .2s}
+.filter-sel:focus{border-color:var(--pink-light);box-shadow:0 0 0 3px rgba(217,30,140,.08)}
+
+/* ───── PRINT ───── */
+@media print{
+  .sidebar,.topbar,.act-btns,.btn,.modal-footer,.overlay{display:none!important}
+  .main{margin-left:0}
+  body{background:#fff}
+  .card{border:1px solid #ddd;box-shadow:none!important}
+  @page{margin:20mm}
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE LOADER -->
+<div class="page-loader" id="loader">
+  <div class="loader-logo">🏥</div>
+  <div class="loader-text">Lejz Beauty Clinic</div>
+  <div class="loader-sub">Loading your clinic dashboard...</div>
+  <div class="loader-bar"><div class="loader-prog"></div></div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-row">
+      <div class="sb-icon">🏥</div>
+      <div>
+        <div class="sb-name" id="sb-name">Lejz Beauty Clinic</div>
+        <div class="sb-tag">Beauty · Wellness · Confidence</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-label">Main Menu</div>
+    <div class="nav-item active" onclick="nav('dashboard')">
+      <div class="nav-icon-wrap">🏠</div>Dashboard
+    </div>
+    <div class="nav-item" onclick="nav('clients')">
+      <div class="nav-icon-wrap">👥</div>Clients
+      <span class="nav-badge" id="badge-clients">0</span>
+    </div>
+    <div class="nav-item" onclick="nav('appointments')">
+      <div class="nav-icon-wrap">📅</div>Appointments
+      <span class="nav-badge" id="badge-appts">0</span>
+    </div>
+    <div class="nav-label">Finance</div>
+    <div class="nav-item" onclick="nav('payments')">
+      <div class="nav-icon-wrap">💳</div>Payments
+    </div>
+    <div class="nav-item" onclick="nav('reports')">
+      <div class="nav-icon-wrap">📊</div>Reports
+    </div>
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="nav('settings')">
+      <div class="nav-icon-wrap">⚙️</div>Settings
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-user-avatar">A</div>
+      <div>
+        <div class="sb-user-name" id="sb-user-name">Admin</div>
+        <div class="sb-user-role">Clinic Manager</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-sub" id="topbar-sub">Welcome back! Here's your clinic overview.</div>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search clients..." id="gsearch" oninput="doSearch(this.value)">
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+      <button class="btn btn-primary" onclick="showAdd()">＋ Add Client</button>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="page">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-glow" style="background:radial-gradient(var(--pink),transparent)"></div>
+          <div class="stat-label">Total Clients</div>
+          <div class="stat-value" id="s-clients">0</div>
+          <div class="stat-sub" id="s-clients-sub">registered</div>
+          <div class="stat-icon-wrap" style="background:linear-gradient(135deg,#FFF0F7,#FFD6EC)">👥</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-glow" style="background:radial-gradient(#818CF8,transparent)"></div>
+          <div class="stat-label">Today's Bookings</div>
+          <div class="stat-value" id="s-today">0</div>
+          <div class="stat-sub" id="s-today-sub">appointments today</div>
+          <div class="stat-icon-wrap" style="background:linear-gradient(135deg,#EDE9FE,#DDD6FE)">📅</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-glow" style="background:radial-gradient(#34D399,transparent)"></div>
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value" id="s-revenue">₱0</div>
+          <div class="stat-sub pos" id="s-revenue-sub">all time</div>
+          <div class="stat-icon-wrap" style="background:linear-gradient(135deg,#D1FAE5,#A7F3D0)">💰</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-glow" style="background:radial-gradient(#FB923C,transparent)"></div>
+          <div class="stat-label">Completed Sessions</div>
+          <div class="stat-value" id="s-done">0</div>
+          <div class="stat-sub" id="s-done-sub">sessions done</div>
+          <div class="stat-icon-wrap" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)">✅</div>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Recent Clients</div>
+                <div class="card-sub">Latest additions to your roster</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="nav('clients')">View All →</button>
+            </div>
+            <table><thead><tr><th>Client</th><th>Service</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="dash-recent"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Revenue (Last 6 Months)</div><div class="card-sub">Monthly earning trend</div></div>
+            </div>
+            <div class="chart-wrap"><canvas id="ch-revenue"></canvas></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Upcoming Appointments</div></div>
+            <div class="up-list" id="dash-upcoming"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Services Breakdown</div></div>
+            <div class="chart-wrap"><canvas id="ch-services"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CLIENTS ═══ -->
+    <div class="view" id="view-clients">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Client Records</div><div class="card-sub" id="clients-count-label">All clients</div></div>
+          <div class="filter-row">
+            <select class="filter-sel" id="f-status" onchange="renderClients()">
+              <option value="">All Status</option>
+              <option>Completed</option><option>Booked</option><option>Ongoing</option><option>Cancelled</option>
+            </select>
+            <select class="filter-sel" id="f-svc" onchange="renderClients()">
+              <option value="">All Services</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Client</th><th>Contact</th><th>Service</th><th>Last Session</th><th>Next Appointment</th><th>Paid</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="clients-body"></tbody>
+        </table>
+        <div class="empty" id="clients-empty" style="display:none">
+          <span class="empty-ico">👥</span>
+          <div class="empty-title">No clients found</div>
+          <div class="empty-sub">Add your first client to get started!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ APPOINTMENTS ═══ -->
+    <div class="view" id="view-appointments">
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:18px">
+        <div>
+          <div class="cal-header">
+            <div class="cal-nav">
+              <button class="cal-nav-btn" onclick="moveMonth(-1)">◀</button>
+              <div class="cal-month" id="cal-label"></div>
+              <button class="cal-nav-btn" onclick="moveMonth(1)">▶</button>
+            </div>
+            <button class="btn btn-primary" onclick="showAdd()">＋ Book Appointment</button>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-days-row">
+              <div class="cal-day-name">Sun</div><div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div>
+              <div class="cal-day-name">Wed</div><div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div><div class="cal-day-name">Sat</div>
+            </div>
+            <div class="cal-cells" id="cal-cells"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header"><div class="card-title" id="cal-side-title">Upcoming</div></div>
+            <div class="up-list" id="cal-side-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAYMENTS ═══ -->
+    <div class="view" id="view-payments">
+      <div class="rev-row">
+        <div class="rev-card">
+          <div class="rev-amount" id="rv-total">₱0</div>
+          <div class="rev-label">Total Revenue (All Time)</div>
+        </div>
+        <div class="rev-card">
+          <div class="rev-amount" id="rv-month">₱0</div>
+          <div class="rev-label">This Month</div>
+        </div>
+        <div class="rev-card">
+          <div class="rev-amount" id="rv-today">₱0</div>
+          <div class="rev-label">Today</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Monthly Revenue</div></div>
+          <div class="chart-wrap"><canvas id="ch-rev2"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Revenue by Service</div></div>
+          <div class="chart-wrap"><canvas id="ch-svc-rev"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Payment History</div></div>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇️ Export</button>
+        </div>
+        <table>
+          <thead><tr><th>Client</th><th>Service</th><th>Session Date</th><th>Amount Paid</th><th>Status</th></tr></thead>
+          <tbody id="pay-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTS ═══ -->
+    <div class="view" id="view-reports">
+      <div class="rpt-grid">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Client Summary</div></div>
+          <div style="padding:16px" id="rpt-summary"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🏆 Top Services</div></div>
+          <div style="padding:16px" id="rpt-services"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Full Client Report</div><div class="card-sub">All registered clients</div></div>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Print Report</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Client</th><th>Contact</th><th>Service</th><th>Session Date</th><th>Next Appt.</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="rpt-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="view" id="view-settings">
+      <div class="set-section">
+        <div class="set-hdr">🏥 Clinic Information</div>
+        <div class="set-body">
+          <div class="form-grid">
+            <div class="fg"><label>Clinic Name</label><input class="inp" id="set-name" placeholder="Your Clinic Name"></div>
+            <div class="fg"><label>Tagline</label><input class="inp" id="set-tag" placeholder="Beauty · Wellness · Confidence"></div>
+            <div class="fg"><label>Contact Number</label><input class="inp" id="set-contact" placeholder="0917 xxx xxxx"></div>
+            <div class="fg"><label>Email Address</label><input class="inp" id="set-email" type="email" placeholder="clinic@email.com"></div>
+            <div class="fg full"><label>Complete Address</label><input class="inp" id="set-addr" placeholder="Unit, Building, Street, City"></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+          </div>
+        </div>
+      </div>
+      <div class="set-section">
+        <div class="set-hdr">📋 Manage Services</div>
+        <div class="set-body">
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <input class="inp" id="new-svc" placeholder="Add service (e.g. Hydra Facial)" style="flex:1" onkeydown="if(event.key==='Enter')addSvc()">
+            <button class="btn btn-primary" onclick="addSvc()">+ Add</button>
+          </div>
+          <div id="svc-tags"></div>
+        </div>
+      </div>
+      <div class="set-section">
+        <div class="set-hdr">🗂️ Data Management</div>
+        <div class="set-body">
+          <p style="font-size:12.5px;color:var(--g600);margin-bottom:14px;line-height:1.6">Export or reset your clinic data. Exported CSV can be opened in Excel or Google Sheets.</p>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-outline" onclick="exportCSV()">⬇️ Export All (CSV)</button>
+            <button class="btn btn-sm" style="background:#FEF2F2;color:#DC2626;border:1.5px solid #FECACA;border-radius:9px;font-family:'Poppins';font-weight:700;cursor:pointer;padding:7px 14px;font-size:12px" onclick="clearData()">🗑️ Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- page -->
+</div><!-- main -->
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- ADD / EDIT CLIENT -->
+<div class="overlay" id="modal-client">
+  <div class="modal modal-lg">
+    <div class="modal-hdr">
+      <div class="modal-title" id="mc-title">➕ Add New Client</div>
+      <button class="modal-close" onclick="closeM('modal-client')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-id">
+      <div class="form-grid" style="margin-bottom:14px">
+        <!-- PHOTO UPLOAD -->
+        <div class="fg full">
+          <label>Client Photo</label>
+          <div class="photo-upload-area" id="photo-drop" onclick="document.getElementById('photo-file').click()">
+            <input type="file" id="photo-file" class="photo-upload-input" accept="image/*" onchange="handlePhoto(this)" onclick="event.stopPropagation()">
+            <img id="photo-preview" class="photo-preview" alt="Preview">
+            <div class="photo-placeholder">
+              <span class="photo-icon">📸</span>
+              <div class="photo-text">Click to upload client photo</div>
+              <div class="photo-sub">JPG, PNG, WEBP · Max 5MB · Will be stored locally</div>
+            </div>
+            <button class="photo-remove" id="photo-remove-btn" onclick="event.stopPropagation();removePhoto()" title="Remove photo">✕</button>
+          </div>
+        </div>
+        <div class="fg"><label>Full Name *</label><input class="inp" id="f-name" placeholder="Client full name"></div>
+        <div class="fg"><label>Contact Number *</label><input class="inp" id="f-contact" placeholder="09XX XXX XXXX"></div>
+        <div class="fg"><label>Email (optional)</label><input class="inp" id="f-email" type="email" placeholder="client@email.com"></div>
+        <div class="fg"><label>Service Availed *</label>
+          <select class="inp" id="f-service"><option value="">Select service...</option></select>
+        </div>
+        <div class="fg"><label>Date of Session</label><input class="inp" id="f-date" type="date"></div>
+        <div class="fg"><label>Next Appointment Date</label><input class="inp" id="f-ndate" type="date"></div>
+        <div class="fg"><label>Next Appointment Time</label><input class="inp" id="f-ntime" type="time"></div>
+        <div class="fg"><label>Amount Paid (₱)</label><input class="inp" id="f-amount" type="number" placeholder="0.00" min="0"></div>
+        <div class="fg"><label>Skin Concern / Wellness Goal</label><input class="inp" id="f-concern" placeholder="e.g. Acne, Dull Skin, Relaxation"></div>
+        <div class="fg"><label>Status</label>
+          <select class="inp" id="f-status">
+            <option value="Booked">Booked</option><option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option><option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Notes / Treatment Details</label>
+          <textarea class="inp" id="f-notes" placeholder="Skin type, allergies, session notes, treatment details, special instructions..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeM('modal-client')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveClient()">💾 Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT PROFILE -->
+<div class="overlay" id="modal-profile">
+  <div class="modal modal-lg">
+    <div class="profile-hero">
+      <div class="profile-hero-inner">
+        <img id="p-photo" class="profile-big-photo" style="display:none" alt="">
+        <div id="p-initial" class="profile-big-initial">A</div>
+        <div style="flex:1">
+          <div class="profile-hero-name" id="p-name">—</div>
+          <div class="profile-hero-svc" id="p-svc">—</div>
+          <span class="badge" id="p-badge">—</span>
+        </div>
+        <button class="modal-close" onclick="closeM('modal-profile')" style="background:rgba(255,255,255,.15);color:#fff;flex-shrink:0">✕</button>
+      </div>
+    </div>
+    <div class="profile-fields">
+      <div class="pf-item"><div class="pf-lbl">📞 Contact Number</div><div class="pf-val" id="p-contact">—</div></div>
+      <div class="pf-item"><div class="pf-lbl">📧 Email</div><div class="pf-val" id="p-email">—</div></div>
+      <div class="pf-item"><div class="pf-lbl">📅 Date of Session</div><div class="pf-val" id="p-date">—</div></div>
+      <div class="pf-item"><div class="pf-lbl">🗓️ Next Appointment</div><div class="pf-val" id="p-next">—</div></div>
+      <div class="pf-item"><div class="pf-lbl">💰 Amount Paid</div><div class="pf-val" id="p-amount">—</div></div>
+      <div class="pf-item"><div class="pf-lbl">🎯 Skin Concern / Goal</div><div class="pf-val" id="p-concern">—</div></div>
+    </div>
+    <div class="notes-section">
+      <div class="notes-lbl">📝 Notes & Treatment Details</div>
+      <div class="notes-txt" id="p-notes">—</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeM('modal-profile')">Close</button>
+      <button class="btn btn-outline" onclick="doPrint()">🖨️ Print Profile</button>
+      <button class="btn btn-primary" onclick="editFromProfile()">✏️ Edit Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="overlay" id="modal-del">
+  <div class="modal modal-sm">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,#FEF2F2,#fff)">
+      <div class="modal-title" style="color:#DC2626">⚠️ Delete Client</div>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--g800);line-height:1.6">Are you sure you want to permanently delete this client? All their data, including photos, will be removed.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeM('modal-del')">Cancel</button>
+      <button class="btn btn-danger" onclick="doDelete()">🗑️ Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<script>
+// ══════════ PRE-INIT: Strip demo data from storage before anything loads ══════════
+(function() {
+  const DEMO = ['Alyssa Reyes','Camille Santos','Bianca Cruz','Dianne Lopez','Erika Mendoza','Sofia Villanueva'];
+  try {
+    const raw = localStorage.getItem('cp2_clients');
+    if (raw) {
+      const cleaned = JSON.parse(raw).filter(c => !DEMO.includes(c.name));
+      localStorage.setItem('cp2_clients', JSON.stringify(cleaned));
+    }
+  } catch(e) {}
+})();
+
+// ══════════ DATA ══════════
+let clients = JSON.parse(localStorage.getItem('cp2_clients') || '[]');
+let settings = JSON.parse(localStorage.getItem('cp2_settings') || '{}');
+let services = JSON.parse(localStorage.getItem('cp2_services') ||
+  '["Hydra Facial","Laser Rejuvenation","Slimming Program","Body Massage","Nail Care","Facial","Skin Whitening","Hair Removal","LED Therapy","Chemical Peel","Eyebrow Embroidery","Lip Treatment"]');
+let currentPhoto = null; // base64 or null
+let activeId = null;
+let deleteId = null;
+let calDate = new Date();
+let curView = 'dashboard';
+let chSvc=null, chRev=null, chRev2=null, chSvcRev=null;
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const save = () => localStorage.setItem('cp2_clients', JSON.stringify(clients));
+const saveSvc = () => localStorage.setItem('cp2_services', JSON.stringify(services));
+const today = () => new Date().toISOString().split('T')[0];
+
+// ══════════ INIT ══════════
+// Demo names to always purge on load — no demo data ever persists
+const DEMO_NAMES = new Set(['Alyssa Reyes','Camille Santos','Bianca Cruz','Dianne Lopez','Erika Mendoza','Sofia Villanueva']);
+
+function init() {
+  // Remove legacy trial/unlock/migration flags
+  localStorage.removeItem('clinicpro_trial_start');
+  localStorage.removeItem('clinicpro_unlocked');
+  localStorage.removeItem('cp2_fresh_start');
+
+  // Always strip demo clients on every load
+  const before = clients.length;
+  clients = clients.filter(c => !DEMO_NAMES.has(c.name));
+  if (clients.length !== before) save();
+
+  applySettings();
+  buildSvcDropdown();
+  renderSvcTags();
+  nav('dashboard');
+  updateBadges();
+
+  // Close overlays on backdrop click
+  document.querySelectorAll('.overlay').forEach(el => {
+    el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+  });
+
+  // Save all real client records on tab close / page exit
+  window.addEventListener('beforeunload', () => {
+    save();
+    saveSvc();
+    localStorage.setItem('cp2_settings', JSON.stringify(settings));
+  });
+
+  // Hide loader
+  setTimeout(() => { document.getElementById('loader').classList.add('hide'); }, 1600);
+}
+
+// ══════════ NAVIGATION ══════════
+function nav(v) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.nav-item[onclick="nav('${v}')"]`)?.classList.add('active');
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  const titles = {
+    dashboard: ['Dashboard', "Welcome back! Here's your clinic overview."],
+    clients: ['Client Records', 'Manage all your registered clients'],
+    appointments: ['Appointments Calendar', 'View and manage scheduled sessions'],
+    payments: ['Payments & Revenue', 'Track your clinic earnings'],
+    reports: ['Reports', 'Insights and printable reports'],
+    settings: ['Settings', 'Configure your clinic details']
+  };
+  const [title, sub] = titles[v] || [v, ''];
+  document.getElementById('topbar-title').textContent = title;
+  document.getElementById('topbar-sub').textContent = sub;
+  curView = v;
+  if (v==='dashboard') renderDash();
+  if (v==='clients') renderClients();
+  if (v==='appointments') renderCal();
+  if (v==='payments') renderPayments();
+  if (v==='reports') renderReports();
+  if (v==='settings') loadSettings();
+  updateBadges();
+}
+
+// ══════════ PHOTO ══════════
+function handlePhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('Image too large (max 5MB)', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentPhoto = e.target.result;
+    const prev = document.getElementById('photo-preview');
+    const drop = document.getElementById('photo-drop');
+    prev.src = currentPhoto;
+    drop.classList.add('has-photo');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto() {
+  currentPhoto = null;
+  document.getElementById('photo-preview').src = '';
+  document.getElementById('photo-drop').classList.remove('has-photo');
+  document.getElementById('photo-file').value = '';
+}
+
+function photoEl(client, size=40, radius=12) {
+  if (client.photo) {
+    return `<img src="${client.photo}" class="c-photo" style="width:${size}px;height:${size}px;border-radius:${radius}px" alt="${client.name}">`;
+  }
+  return `<div class="c-initial" style="width:${size}px;height:${size}px;border-radius:${radius}px;font-size:${Math.round(size*0.38)}px">${client.name[0]}</div>`;
+}
+
+// ══════════ DASHBOARD ══════════
+function renderDash() {
+  const td = today();
+  const total = clients.length;
+  const todayA = clients.filter(c => c.nextDate === td).length;
+  const totalRev = clients.reduce((s,c) => s+(parseFloat(c.amount)||0), 0);
+  const done = clients.filter(c => c.status==='Completed').length;
+
+  document.getElementById('s-clients').textContent = total;
+  document.getElementById('s-today').textContent = todayA;
+  document.getElementById('s-revenue').textContent = '₱'+totalRev.toLocaleString();
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-clients-sub').textContent = total + ' registered';
+  document.getElementById('s-today-sub').textContent = todayA + ' appointment' + (todayA!==1?'s':'')+' today';
+
+  // Recent clients
+  const recent = [...clients].sort((a,b) => new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,5);
+  const drec = document.getElementById('dash-recent');
+  drec.innerHTML = !recent.length
+    ? `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--g600)">No clients enrolled yet — click <strong>+ New Client</strong> to get started!</td></tr>`
+    : recent.map(c => `<tr onclick="viewClient('${c.id}')">
+        <td><div class="c-name-cell">${photoEl(c,38,10)}<div><div class="c-name">${c.name}</div></div></div></td>
+        <td><span class="tag">${c.service}</span></td>
+        <td>${c.dateOfSession ? fmtDate(c.dateOfSession) : '—'}</td>
+        <td style="font-weight:800;color:var(--pink)">₱${(parseFloat(c.amount)||0).toLocaleString()}</td>
+        <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+      </tr>`).join('');
+
+  // Upcoming
+  const up = clients.filter(c=>c.nextDate>=td&&c.nextDate).sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,6);
+  const dul = document.getElementById('dash-upcoming');
+  dul.innerHTML = !up.length
+    ? `<div class="empty" style="padding:28px"><span class="empty-ico">📅</span><div class="empty-title">No upcoming</div><div class="empty-sub">All clear!</div></div>`
+    : up.map(c => {
+        const d = new Date(c.nextDate+'T00:00:00');
+        return `<div class="up-item" onclick="viewClient('${c.id}')">
+          <div class="up-date"><div class="up-day">${d.getDate()}</div><div class="up-mon">${d.toLocaleString('default',{month:'short'})}</div></div>
+          <div class="up-info"><div class="up-name">${c.name}</div><div class="up-svc">${c.service}</div></div>
+          <div class="up-time">${c.nextTime?fmtTime(c.nextTime):''}</div>
+        </div>`;
+      }).join('');
+
+  // Services pie
+  const sm = {}; clients.forEach(c=>{sm[c.service]=(sm[c.service]||0)+1;});
+  const pinks = ['#D91E8C','#F04BAD','#FF80C4','#C2185B','#AD1457','#880E4F','#FF4081'];
+  if (chSvc) chSvc.destroy();
+  const ctx = document.getElementById('ch-services');
+  if (ctx && Object.keys(sm).length) {
+    chSvc = new Chart(ctx, {
+      type:'doughnut',
+      data:{labels:Object.keys(sm),datasets:[{data:Object.values(sm),backgroundColor:pinks,borderWidth:3,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{font:{family:'Poppins',size:10.5},boxWidth:11,padding:8}}}}
+    });
+  }
+
+  // Revenue bar
+  const months=[],revs=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(); d.setMonth(d.getMonth()-i);
+    months.push(d.toLocaleString('default',{month:'short'}));
+    revs.push(clients.filter(c=>c.dateOfSession?.startsWith(d.toISOString().slice(0,7))).reduce((s,c)=>s+(parseFloat(c.amount)||0),0));
+  }
+  if (chRev) chRev.destroy();
+  const rCtx = document.getElementById('ch-revenue');
+  if (rCtx) {
+    chRev = new Chart(rCtx, {
+      type:'bar',
+      data:{labels:months,datasets:[{label:'₱ Revenue',data:revs,backgroundColor:revs.map(()=>'rgba(217,30,140,.12)'),borderColor:'#D91E8C',borderWidth:2,borderRadius:8,borderSkipped:false,hoverBackgroundColor:'rgba(217,30,140,.25)'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>'₱'+v.toLocaleString(),font:{family:'Poppins',size:10}}},x:{grid:{display:false},ticks:{font:{family:'Poppins',size:10}}}}}
+    });
+  }
+}
+
+// ══════════ CLIENTS TABLE ══════════
+function renderClients() {
+  const sf = document.getElementById('f-status')?.value||'';
+  const svf = document.getElementById('f-svc')?.value||'';
+  const q = document.getElementById('gsearch')?.value?.toLowerCase()||'';
+  let list = [...clients];
+  if (sf) list = list.filter(c=>c.status===sf);
+  if (svf) list = list.filter(c=>c.service===svf);
+  if (q) list = list.filter(c=>c.name.toLowerCase().includes(q)||c.contact.includes(q)||c.service.toLowerCase().includes(q));
+  list.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+
+  const sel = document.getElementById('f-svc');
+  if (sel) {
+    const cur = sel.value;
+    const uniq = [...new Set(clients.map(c=>c.service))].sort();
+    sel.innerHTML = '<option value="">All Services</option>' + uniq.map(s=>`<option value="${s}"${s===cur?' selected':''}>${s}</option>`).join('');
+  }
+  document.getElementById('clients-count-label').textContent = `${list.length} client${list.length!==1?'s':''} shown`;
+
+  const tb = document.getElementById('clients-body');
+  const em = document.getElementById('clients-empty');
+  if (!list.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = list.map(c => `
+    <tr onclick="viewClient('${c.id}')">
+      <td><div class="c-name-cell">${photoEl(c,40,11)}
+        <div><div class="c-name">${c.name}</div><div class="c-meta">${c.email||'No email'}</div></div>
+      </div></td>
+      <td style="font-size:12.5px">${c.contact}</td>
+      <td><span class="tag">${c.service}</span></td>
+      <td>${c.dateOfSession?fmtDate(c.dateOfSession):'—'}</td>
+      <td>${c.nextDate?fmtDate(c.nextDate)+(c.nextTime?'<br><span style="font-size:10.5px;color:var(--g600)">'+fmtTime(c.nextTime)+'</span>':''):'—'}</td>
+      <td style="font-weight:800;color:var(--pink)">₱${(parseFloat(c.amount)||0).toLocaleString()}</td>
+      <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+      <td onclick="event.stopPropagation()">
+        <div class="act-btns">
+          <button class="act-btn" onclick="editClient('${c.id}')" title="Edit">✏️</button>
+          <button class="act-btn del" onclick="askDel('${c.id}')" title="Delete">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function doSearch(v) {
+  if (curView !== 'clients') nav('clients');
+  else renderClients();
+}
+
+// ══════════ VIEW PROFILE ══════════
+function viewClient(id) {
+  const c = clients.find(x=>x.id===id); if (!c) return;
+  activeId = id;
+  // Photo vs initial
+  const photoEl2 = document.getElementById('p-photo');
+  const initEl = document.getElementById('p-initial');
+  if (c.photo) {
+    photoEl2.src = c.photo; photoEl2.style.display='block'; initEl.style.display='none';
+  } else {
+    photoEl2.style.display='none'; initEl.style.display='flex'; initEl.textContent=c.name[0];
+  }
+  document.getElementById('p-name').textContent = c.name;
+  document.getElementById('p-svc').textContent = c.service;
+  document.getElementById('p-contact').textContent = c.contact;
+  document.getElementById('p-email').textContent = c.email||'—';
+  document.getElementById('p-date').textContent = c.dateOfSession?fmtDate(c.dateOfSession):'—';
+  document.getElementById('p-next').textContent = c.nextDate?fmtDate(c.nextDate)+(c.nextTime?' at '+fmtTime(c.nextTime):''):'—';
+  document.getElementById('p-amount').textContent = '₱'+(parseFloat(c.amount)||0).toLocaleString();
+  document.getElementById('p-concern').textContent = c.concern||'—';
+  document.getElementById('p-notes').textContent = c.notes||'—';
+  const b = document.getElementById('p-badge');
+  b.textContent=c.status; b.className='badge badge-'+c.status.toLowerCase();
+  openM('modal-profile');
+}
+
+function editFromProfile() { closeM('modal-profile'); editClient(activeId); }
+
+// ══════════ ADD / EDIT ══════════
+function showAdd() {
+  document.getElementById('mc-title').textContent = '➕ Add New Client';
+  document.getElementById('f-id').value = '';
+  currentPhoto = null;
+  removePhoto();
+  ['f-name','f-contact','f-email','f-concern','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-service').value='';
+  document.getElementById('f-date').value=today();
+  document.getElementById('f-ndate').value='';
+  document.getElementById('f-ntime').value='';
+  document.getElementById('f-amount').value='';
+  document.getElementById('f-status').value='Booked';
+  openM('modal-client');
+}
+
+function editClient(id) {
+  const c = clients.find(x=>x.id===id); if (!c) return;
+  document.getElementById('mc-title').textContent = '✏️ Edit Client';
+  document.getElementById('f-id').value = c.id;
+  document.getElementById('f-name').value = c.name;
+  document.getElementById('f-contact').value = c.contact;
+  document.getElementById('f-email').value = c.email||'';
+  document.getElementById('f-service').value = c.service;
+  document.getElementById('f-date').value = c.dateOfSession||'';
+  document.getElementById('f-ndate').value = c.nextDate||'';
+  document.getElementById('f-ntime').value = c.nextTime||'';
+  document.getElementById('f-amount').value = c.amount||'';
+  document.getElementById('f-concern').value = c.concern||'';
+  document.getElementById('f-status').value = c.status||'Booked';
+  document.getElementById('f-notes').value = c.notes||'';
+  // Load existing photo
+  currentPhoto = c.photo||null;
+  const prev = document.getElementById('photo-preview');
+  const drop = document.getElementById('photo-drop');
+  if (c.photo) {
+    prev.src = c.photo;
+    drop.classList.add('has-photo');
+  } else {
+    prev.src='';
+    drop.classList.remove('has-photo');
+  }
+  openM('modal-client');
+}
+
+function saveClient() {
+  const name = document.getElementById('f-name').value.trim();
+  const contact = document.getElementById('f-contact').value.trim();
+  const service = document.getElementById('f-service').value;
+  if (!name) { showToast('Please enter client name', 'error'); return; }
+  if (!contact) { showToast('Please enter contact number', 'error'); return; }
+  if (!service) { showToast('Please select a service', 'error'); return; }
+  const eid = document.getElementById('f-id').value;
+  const data = {
+    id: eid||uid(), name, contact,
+    email: document.getElementById('f-email').value.trim(),
+    photo: currentPhoto,
+    service,
+    dateOfSession: document.getElementById('f-date').value,
+    nextDate: document.getElementById('f-ndate').value,
+    nextTime: document.getElementById('f-ntime').value,
+    amount: parseFloat(document.getElementById('f-amount').value)||0,
+    concern: document.getElementById('f-concern').value.trim(),
+    status: document.getElementById('f-status').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    createdAt: eid ? (clients.find(c=>c.id===eid)?.createdAt||today()) : today()
+  };
+  if (eid) {
+    const i = clients.findIndex(c=>c.id===eid);
+    if (i>=0) clients[i] = data;
+    showToast('Client updated successfully!', 'success');
+  } else {
+    clients.unshift(data);
+    showToast('New client added! 🎉', 'success');
+  }
+  save(); closeM('modal-client'); updateBadges();
+  if (curView==='clients') renderClients();
+  else if (curView==='dashboard') renderDash();
+  else if (curView==='appointments') renderCal();
+  else if (curView==='payments') renderPayments();
+}
+
+// ══════════ DELETE ══════════
+function askDel(id) { deleteId=id; openM('modal-del'); }
+function doDelete() {
+  clients=clients.filter(c=>c.id!==deleteId);
+  save(); closeM('modal-del');
+  showToast('Client deleted', 'info');
+  renderClients(); updateBadges(); deleteId=null;
+}
+
+// ══════════ CALENDAR ══════════
+function renderCal() {
+  const yr=calDate.getFullYear(), mo=calDate.getMonth();
+  document.getElementById('cal-label').textContent = new Date(yr,mo,1).toLocaleString('default',{month:'long',year:'numeric'});
+  const firstDay=new Date(yr,mo,1).getDay();
+  const dim=new Date(yr,mo+1,0).getDate();
+  const pd=new Date(yr,mo,0).getDate();
+  const td=today();
+  let html='';
+  for(let i=firstDay-1;i>=0;i--) html+=`<div class="cal-cell other"><div class="cal-num">${pd-i}</div></div>`;
+  for(let d=1;d<=dim;d++){
+    const ds=`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const appts=clients.filter(c=>c.nextDate===ds);
+    html+=`<div class="cal-cell${ds===td?' today':''}" onclick="calClick('${ds}')">
+      <div class="cal-num">${d}</div>
+      ${appts.slice(0,3).map(c=>`<div class="cal-pip">${c.photo?'':''}${c.name.split(' ')[0]}</div>`).join('')}
+      ${appts.length>3?`<div style="font-size:9px;color:var(--pink);font-weight:800;margin-top:1px">+${appts.length-3} more</div>`:''}
+    </div>`;
+  }
+  const total=Math.ceil((firstDay+dim)/7)*7;
+  for(let i=1;i<=total-firstDay-dim;i++) html+=`<div class="cal-cell other"><div class="cal-num">${i}</div></div>`;
+  document.getElementById('cal-cells').innerHTML=html;
+  calClick(null);
+}
+
+function calClick(ds) {
+  const title=document.getElementById('cal-side-title');
+  const list=document.getElementById('cal-side-list');
+  const td=today();
+  let appts;
+  if(ds){
+    const d=new Date(ds+'T00:00:00');
+    title.textContent=d.toLocaleDateString('en-PH',{weekday:'short',month:'long',day:'numeric'});
+    appts=clients.filter(c=>c.nextDate===ds);
+  } else {
+    title.textContent='Upcoming Appointments';
+    appts=clients.filter(c=>c.nextDate>=td&&c.nextDate).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+  }
+  if(!appts.length){
+    list.innerHTML=`<div class="empty" style="padding:28px"><span class="empty-ico">📅</span><div class="empty-title">No appointments</div><div class="empty-sub">${ds?'on this date':'scheduled'}</div></div>`;
+    return;
+  }
+  list.innerHTML=appts.map(c=>`
+    <div class="up-item" onclick="viewClient('${c.id}')">
+      ${photoEl(c,36,10)}
+      <div class="up-info">
+        <div class="up-name">${c.name}</div>
+        <div class="up-svc">${c.service}</div>
+        <div class="up-time">${c.nextTime?fmtTime(c.nextTime):'Time TBD'} · ${fmtDate(c.nextDate)}</div>
+      </div>
+      <span class="badge badge-${c.status.toLowerCase()}">${c.status}</span>
+    </div>`).join('');
+}
+
+function moveMonth(d) { calDate.setMonth(calDate.getMonth()+d); renderCal(); }
+
+// ══════════ PAYMENTS ══════════
+function renderPayments() {
+  const td=today(), tm=td.slice(0,7);
+  const total=clients.reduce((s,c)=>s+(parseFloat(c.amount)||0),0);
+  const month=clients.filter(c=>c.dateOfSession?.startsWith(tm)).reduce((s,c)=>s+(parseFloat(c.amount)||0),0);
+  const todayA=clients.filter(c=>c.dateOfSession===td).reduce((s,c)=>s+(parseFloat(c.amount)||0),0);
+  document.getElementById('rv-total').textContent='₱'+total.toLocaleString();
+  document.getElementById('rv-month').textContent='₱'+month.toLocaleString();
+  document.getElementById('rv-today').textContent='₱'+todayA.toLocaleString();
+
+  const months=[],revs=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(); d.setMonth(d.getMonth()-i);
+    months.push(d.toLocaleString('default',{month:'short',year:'2-digit'}));
+    revs.push(clients.filter(c=>c.dateOfSession?.startsWith(d.toISOString().slice(0,7))).reduce((s,c)=>s+(parseFloat(c.amount)||0),0));
+  }
+  if(chRev2) chRev2.destroy();
+  chRev2=new Chart(document.getElementById('ch-rev2'),{
+    type:'bar',
+    data:{labels:months,datasets:[{label:'₱',data:revs,backgroundColor:'rgba(217,30,140,.12)',borderColor:'#D91E8C',borderWidth:2,borderRadius:8,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>'₱'+v.toLocaleString(),font:{family:'Poppins',size:10}}},x:{grid:{display:false},ticks:{font:{family:'Poppins',size:10}}}}}
+  });
+
+  const sr={};
+  clients.forEach(c=>{sr[c.service]=(sr[c.service]||0)+(parseFloat(c.amount)||0);});
+  const pinks=['#D91E8C','#F04BAD','#FF80C4','#C2185B','#AD1457','#880E4F'];
+  if(chSvcRev) chSvcRev.destroy();
+  if(Object.keys(sr).length){
+    chSvcRev=new Chart(document.getElementById('ch-svc-rev'),{
+      type:'doughnut',
+      data:{labels:Object.keys(sr),datasets:[{data:Object.values(sr),backgroundColor:pinks,borderWidth:3,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{font:{family:'Poppins',size:10.5},boxWidth:11,padding:8}}}}
+    });
+  }
+
+  const sorted=[...clients].sort((a,b)=>new Date(b.dateOfSession||0)-new Date(a.dateOfSession||0));
+  document.getElementById('pay-body').innerHTML=sorted.map(c=>`
+    <tr onclick="viewClient('${c.id}')">
+      <td><div class="c-name-cell">${photoEl(c,36,10)}<div class="c-name">${c.name}</div></div></td>
+      <td><span class="tag">${c.service}</span></td>
+      <td>${c.dateOfSession?fmtDate(c.dateOfSession):'—'}</td>
+      <td style="font-weight:800;color:var(--pink)">₱${(parseFloat(c.amount)||0).toLocaleString()}</td>
+      <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+    </tr>`).join('');
+}
+
+// ══════════ REPORTS ══════════
+function renderReports() {
+  const done=clients.filter(c=>c.status==='Completed').length;
+  const booked=clients.filter(c=>c.status==='Booked').length;
+  const ongoing=clients.filter(c=>c.status==='Ongoing').length;
+  const totalRev=clients.reduce((s,c)=>s+(parseFloat(c.amount)||0),0);
+
+  document.getElementById('rpt-summary').innerHTML=`
+    <div class="rpt-stat-row">
+      ${[['Total Clients',clients.length,'#2563EB'],['Completed',done,'#16A34A'],['Booked',booked,'#D97706'],['Ongoing',ongoing,'#7C3AED']].map(([l,v,col])=>`
+      <div class="rpt-stat">
+        <span class="rpt-stat-label">${l}</span>
+        <span class="rpt-stat-value" style="color:${col}">${v}</span>
+      </div>`).join('')}
+      <div style="padding:12px 16px;background:linear-gradient(135deg,var(--pink-pale),#fff);border-radius:12px;border:1px solid var(--pink-border);margin-top:6px">
+        <div style="font-size:10px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.6px">Total Revenue</div>
+        <div style="font-size:24px;font-weight:900;color:var(--pink);letter-spacing:-1px;margin-top:2px">₱${totalRev.toLocaleString()}</div>
+      </div>
+    </div>`;
+
+  const sm={};
+  clients.forEach(c=>{sm[c.service]=(sm[c.service]||0)+1;});
+  const sorted=Object.entries(sm).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('rpt-services').innerHTML=sorted.map(([s,cnt])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:var(--g50);border-radius:9px;margin-bottom:6px;border:1px solid var(--g100)">
+      <span style="font-size:12.5px;font-weight:600;color:var(--dark)">${s}</span>
+      <span class="badge badge-booked">${cnt} client${cnt>1?'s':''}</span>
+    </div>`).join('')||`<div class="empty" style="padding:24px"><span class="empty-ico">📊</span><div class="empty-title">No data yet</div></div>`;
+
+  const list=[...clients].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+  document.getElementById('rpt-body').innerHTML=list.map((c,i)=>`
+    <tr>
+      <td style="color:var(--g600);font-weight:700">${i+1}</td>
+      <td><div class="c-name-cell">${photoEl(c,32,9)}<strong>${c.name}</strong></div></td>
+      <td>${c.contact}</td>
+      <td><span class="tag">${c.service}</span></td>
+      <td>${c.dateOfSession?fmtDate(c.dateOfSession):'—'}</td>
+      <td>${c.nextDate?fmtDate(c.nextDate):'—'}</td>
+      <td style="font-weight:800;color:var(--pink)">₱${(parseFloat(c.amount)||0).toLocaleString()}</td>
+      <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+    </tr>`).join('');
+}
+
+// ══════════ SETTINGS ══════════
+function loadSettings() {
+  document.getElementById('set-name').value=settings.name||'';
+  document.getElementById('set-tag').value=settings.tagline||'';
+  document.getElementById('set-contact').value=settings.contact||'';
+  document.getElementById('set-email').value=settings.email||'';
+  document.getElementById('set-addr').value=settings.address||'';
+  renderSvcTags();
+}
+function saveSettings() {
+  settings={
+    name:document.getElementById('set-name').value.trim(),
+    tagline:document.getElementById('set-tag').value.trim(),
+    contact:document.getElementById('set-contact').value.trim(),
+    email:document.getElementById('set-email').value.trim(),
+    address:document.getElementById('set-addr').value.trim()
+  };
+  localStorage.setItem('cp2_settings',JSON.stringify(settings));
+  applySettings(); showToast('Settings saved!','success');
+}
+function applySettings() {
+  if(settings.name){
+    document.getElementById('sb-name').textContent=settings.name;
+    document.title=settings.name+' — Lejz Beauty Clinic';
+    document.getElementById('sb-user-name').textContent=settings.name;
+  }
+}
+
+// ══════════ SERVICES ══════════
+function buildSvcDropdown() {
+  const sel=document.getElementById('f-service');
+  sel.innerHTML='<option value="">Select service...</option>'+services.map(s=>`<option value="${s}">${s}</option>`).join('');
+}
+function renderSvcTags() {
+  const el=document.getElementById('svc-tags'); if(!el) return;
+  el.innerHTML=services.map((s,i)=>`
+    <span style="display:inline-flex;align-items:center;gap:5px;background:var(--pink-pale);color:var(--pink);border:1.5px solid var(--pink-border);border-radius:99px;padding:5px 13px;font-size:11.5px;font-weight:700;margin:3px">
+      ${s}<button onclick="removeSvc(${i})" style="background:none;border:none;cursor:pointer;color:var(--pink);font-size:15px;line-height:1;padding:0;margin-left:2px">×</button>
+    </span>`).join('');
+}
+function addSvc() {
+  const inp=document.getElementById('new-svc'), v=inp.value.trim();
+  if(!v){showToast('Enter service name','error');return;}
+  if(services.includes(v)){showToast('Already exists','error');return;}
+  services.push(v); saveSvc(); buildSvcDropdown(); renderSvcTags(); inp.value='';
+  showToast('Service added!','success');
+}
+function removeSvc(i){services.splice(i,1);saveSvc();buildSvcDropdown();renderSvcTags();}
+
+// ══════════ EXPORT ══════════
+function exportCSV() {
+  const hdr=['Name','Contact','Email','Service','Session Date','Next Date','Next Time','Amount','Concern','Status','Notes'];
+  const rows=clients.map(c=>[c.name,c.contact,c.email||'',c.service,c.dateOfSession||'',c.nextDate||'',c.nextTime||'',c.amount||0,c.concern||'',c.status,c.notes||'']
+    .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent([hdr.join(','),...rows].join('\n'));
+  a.download=`clients_${today()}.csv`; a.click();
+  showToast('CSV exported!','success');
+}
+
+// ══════════ PRINT PROFILE ══════════
+function doPrint() {
+  const c=clients.find(x=>x.id===activeId); if(!c) return;
+  const clinic=settings.name||'Lejz Beauty Clinic';
+  const w=window.open('','_blank','width=750,height=950');
+  w.document.write(`<!DOCTYPE html><html><head><title>${c.name} — Client Profile</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:36px;color:#1A1A2E;-webkit-print-color-adjust:exact}
+    .header{display:flex;align-items:center;gap:20px;margin-bottom:24px;padding-bottom:20px;border-bottom:2px solid #D91E8C}
+    .clinic-name{font-size:22px;font-weight:900;color:#D91E8C}
+    .print-date{font-size:11px;color:#999;margin-top:2px}
+    h2{font-size:19px;font-weight:800;color:#1A1A2E;margin:0 0 2px}
+    .svc-chip{display:inline-block;background:#FFF0F7;color:#D91E8C;border:1px solid #FFCCE8;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;margin-top:4px}
+    .badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700}
+    .badge-completed{background:#DCFCE7;color:#15803D}.badge-booked{background:#FEF3C7;color:#B45309}
+    .badge-ongoing{background:#DBEAFE;color:#1D4ED8}.badge-cancelled{background:#FEE2E2;color:#DC2626}
+    .sec{margin-top:22px}
+    .sec-title{font-size:11px;font-weight:800;color:#D91E8C;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #FFCCE8;padding-bottom:4px;margin-bottom:12px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px}
+    .field{background:#F8F9FA;padding:10px 14px;border-radius:8px}
+    .lbl{font-size:9.5px;color:#999;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+    .val{font-size:13.5px;font-weight:700;color:#1A1A2E}
+    .notes{background:#FFF0F7;padding:14px;border-radius:10px;border:1px solid #FFCCE8;font-size:13px;line-height:1.6;color:#3C4043}
+    .photo{width:80px;height:80px;border-radius:16px;object-fit:cover;border:2px solid #FFCCE8}
+    .photo-init{width:80px;height:80px;border-radius:16px;background:linear-gradient(135deg,#D91E8C,#FF80C4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:900}
+    .footer{margin-top:36px;padding-top:14px;border-top:1px solid #eee;font-size:10px;color:#bbb;text-align:center}
+    .amount{font-size:18px;font-weight:900;color:#D91E8C}
+  </style></head><body>
+  <div class="header">
+    ${c.photo?`<img src="${c.photo}" class="photo" alt="">`:`<div class="photo-init">${c.name[0]}</div>`}
+    <div style="flex:1">
+      <div class="clinic-name">${clinic}</div>
+      <div class="print-date">Client Profile · Printed ${new Date().toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'})}</div>
+    </div>
+    <span class="badge badge-${c.status.toLowerCase()}">${c.status}</span>
+  </div>
+  <h2>${c.name}</h2>
+  <div class="svc-chip">${c.service}</div>
+  <div class="sec"><div class="sec-title">Contact Information</div>
+    <div class="row">
+      <div class="field"><div class="lbl">Contact Number</div><div class="val">${c.contact}</div></div>
+      <div class="field"><div class="lbl">Email Address</div><div class="val">${c.email||'—'}</div></div>
+    </div>
+  </div>
+  <div class="sec"><div class="sec-title">Treatment Details</div>
+    <div class="row">
+      <div class="field"><div class="lbl">Service Availed</div><div class="val">${c.service}</div></div>
+      <div class="field"><div class="lbl">Amount Paid</div><div class="amount">₱${(parseFloat(c.amount)||0).toLocaleString()}</div></div>
+    </div>
+    <div class="row">
+      <div class="field"><div class="lbl">Date of Session</div><div class="val">${c.dateOfSession?fmtDateLong(c.dateOfSession):'—'}</div></div>
+      <div class="field"><div class="lbl">Next Appointment</div><div class="val">${c.nextDate?fmtDateLong(c.nextDate)+(c.nextTime?' at '+fmtTime(c.nextTime):''):'—'}</div></div>
+    </div>
+    <div class="field" style="margin-bottom:10px"><div class="lbl">Skin Concern / Wellness Goal</div><div class="val">${c.concern||'—'}</div></div>
+  </div>
+  ${c.notes?`<div class="sec"><div class="sec-title">Notes & Treatment Details</div><div class="notes">${c.notes}</div></div>`:''}
+  <div class="footer">${clinic} · Client Record · Confidential · Do not share without consent</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+// ══════════ UTILS ══════════
+function fmtDate(s){
+  if(!s) return '—';
+  const d=new Date(s+'T00:00:00');
+  return d.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+}
+function fmtDateLong(s){
+  if(!s) return '—';
+  const d=new Date(s+'T00:00:00');
+  return d.toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'});
+}
+function fmtTime(t){
+  if(!t) return '';
+  const [h,m]=t.split(':'), hr=parseInt(h);
+  return `${hr%12||12}:${m} ${hr>=12?'PM':'AM'}`;
+}
+function updateBadges(){
+  document.getElementById('badge-clients').textContent=clients.length;
+  document.getElementById('badge-appts').textContent=clients.filter(c=>c.nextDate===today()).length;
+}
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function showToast(msg,type='success'){
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  document.getElementById('toast-icon').textContent=icons[type]||'✅';
+  document.getElementById('toast-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+function clearData(){
+  if(!confirm('⚠️ Delete ALL client data permanently? Cannot be undone.')) return;
+  clients=[]; save(); updateBadges(); nav('dashboard');
+  showToast('All data cleared','info');
+}
+
+init();
+</script>
+
+
+</body>
+</html>
